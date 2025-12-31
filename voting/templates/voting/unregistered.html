@@ -1,0 +1,14 @@
+{% extends 'voting/base.html' %}
+{% block content %}
+<div class="alert alert-warning text-center">
+    <h2>You Are Not Eligible to Vote</h2>
+    <p>You need to own a <strong>Voter ID NFT</strong> to participate.</p>
+    <p>Contact the election authority if you believe this is an error on following contact Number or Email.</p>
+    <a href="{% url 'index' %}" class="btn btn-primary mt-3">Back to Home</a>
+
+<br><br>
+    <p>Phone: +923000000000</p>
+
+    <p>Email at votinghelp@example.com</p>
+</div>
+{% endblock %}

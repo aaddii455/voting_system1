@@ -1,0 +1,130 @@
+{% extends 'voting/base.html' %}
+{% block title %}Verify Voter ID{% endblock %}
+
+{% block content %}
+<div class="card mx-auto p-5" style="max-width: 550px;">
+    <h2 class="text-center mb-4">Connect Wallet to Verify</h2>
+    <p class="text-center text-muted mb-4">
+        We will check if your wallet owns a <strong>Voter ID NFT (VID)</strong> on Polygon Amoy Testnet.
+    </p>
+
+    {% if error %}
+        <div class="alert alert-danger text-center">{{ error }}</div>
+    {% endif %}
+
+    <button id="connectWallet" class="btn btn-primary btn-lg w-100">
+        Connect MetaMask & Switch to Amoy Testnet
+    </button>
+
+    <div class="text-center mt-4">
+        <small class="text-muted">
+            Required: <strong>Polygon Amoy Testnet</strong> (Chain ID: 80002)
+        </small>
+    </div>
+</div>
+
+<!-- Load ethers.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+
+<script>
+document.getElementById('connectWallet').addEventListener('click', async () => {
+    if (typeof ethers === 'undefined') {
+        alert('Error: ethers.js failed to load. Refresh the page.');
+        return;
+    }
+
+    if (!window.ethereum) {
+        alert('MetaMask not detected. Please install MetaMask.');
+        return;
+    }
+
+    try {
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+
+        // Request account connection
+        await provider.send("eth_requestAccounts", []);
+
+        // Get current network
+        const network = await provider.getNetwork();
+        const currentChainId = network.chainId;
+
+        const AMOY_CHAIN_ID = 80002;
+
+        // If already on correct network, proceed
+        if (currentChainId === AMOY_CHAIN_ID) {
+            await submitAddress(provider);
+            return;
+        }
+
+        // Try to switch network
+        try {
+            await window.ethereum.request({
+                method: 'wallet_switchEthereumChain',
+                params: [{ chainId: '0x13882' }],  // 80002 in hex
+            });
+            await submitAddress(provider);
+        } catch (switchError) {
+            // If network not added (error 4902), add it
+            if (switchError.code === 4902 || switchError.code === -32603) {
+                try {
+                    await window.ethereum.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [{
+                            chainId: '0x13882',
+                            chainName: 'Polygon Amoy Testnet',
+                            nativeCurrency: {
+                                name: 'MATIC',
+                                symbol: 'MATIC',
+                                decimals: 18
+                            },
+                            rpcUrls: ['https://rpc-amoy.polygon.technology/'],
+                            blockExplorerUrls: ['https://amoy.polygonscan.com/']
+                        }]
+                    });
+                    // Switch after adding
+                    await window.ethereum.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: '0x13882' }],
+                    });
+                    await submitAddress(provider);
+                } catch (addError) {
+                    alert('Failed to add Amoy Testnet. Please add it manually in MetaMask settings.');
+                }
+            } else {
+                alert('Please switch to Polygon Amoy Testnet manually.');
+            }
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert('Connection failed: ' + error.message);
+    }
+});
+
+// Helper: Get address and submit to backend
+async function submitAddress(provider) {
+    const signer = provider.getSigner();
+    const address = await signer.getAddress();
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = "{% url 'check_eligibility' %}";
+
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrfmiddlewaretoken';
+    csrfInput.value = '{{ csrf_token }}';
+    form.appendChild(csrfInput);
+
+    const addressInput = document.createElement('input');
+    addressInput.type = 'hidden';
+    addressInput.name = 'address';
+    addressInput.value = address.toLowerCase();
+    form.appendChild(addressInput);
+
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+{% endblock %}

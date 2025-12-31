@@ -1,0 +1,30 @@
+{% extends 'voting/base.html' %}
+{% block title %}No Active Poll{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 text-center p-5">
+                <div class="card-body">
+                    <h1 class="display-4 text-warning mb-4">⚠️ No Active Election</h1>
+                    <p class="lead text-muted mb-4">
+                        There is currently no ongoing poll or election configured.
+                    </p>
+                    <p class="text-muted">
+                        Please check back later or contact the election administrator.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{% url 'index' %}" class="btn btn-primary btn-lg px-5">
+                            ← Back to Home
+                        </a>
+                        <a href="/admin/" class="btn btn-outline-secondary btn-lg px-5 ms-3">
+                            Admin Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'voting/base.html' %}
+{% block content %}
+<div class="text-center py-5">
+    <div class="alert alert-success">
+        <h2>Vote Cast Successfully!</h2>
+        <p>Thank you for participating in the election.</p>
+        <a href="{% url 'results' %}" class="btn btn-primary">View Results</a>
+    </div>
+</div>
+{% endblock %}

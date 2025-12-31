@@ -1,0 +1,62 @@
+{% extends 'voting/base.html' %}
+{% block title %}Results{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    {% if results %}
+        <!-- Results after voting ends -->
+        <h2 class="text-center display-5 fw-bold mb-5 text-primary">
+            Election Results
+        </h2>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <table class="table table-striped table-hover shadow rounded overflow-hidden">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th>Candidate</th>
+                            <th>Party</th>
+                            <th class="text-center">Votes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for res in results %}
+                        <tr {% if forloop.first %}class="table-success fw-bold"{% endif %}>
+                            <td class="text-center">{{ forloop.counter }}</td>
+                            <td>{{ res.name }}</td>
+                            <td>{{ res.party }}</td>
+                            <td class="text-center fw-bold">{{ res.vote_count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4">No votes recorded yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <!-- Beautiful message when voting is ongoing -->
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow-lg border-0 text-center p-5">
+                    <div class="card-body">
+                        <h1 class="display-4 text-primary mb-4">🗳️ Voting in Progress</h1>
+                        <p class="lead text-muted mb-4">
+                            The election is still ongoing. Results will be revealed automatically once the poll closes.
+                        </p>
+                        <div class="alert alert-info py-4">
+                            <strong>Poll ends on:</strong><br>
+                            <span class="fs-3 text-primary">{{ poll.end_time|date:"F d, Y \a\t h:i A" }} (UTC)</span>
+                        </div>
+                        <a href="{% url 'index' %}" class="btn btn-outline-primary btn-lg mt-3 px-5">
+                            ← Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

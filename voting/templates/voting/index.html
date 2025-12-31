@@ -1,0 +1,20 @@
+{% extends 'voting/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-3 fw-bold text-primary mb-4">Decentralized Voting System</h1>
+    <p class="lead mb-5">Secure voting using Polygon Amoy & Soulbound Voter ID NFT</p>
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-3">
+            <a href="{% url 'verify' %}" class="btn btn-success btn-lg w-100 py-4 fs-4">
+                I Have Voter ID NFT
+            </a>
+        </div>
+        <div class="col-md-5 mb-3">
+            <a href="{% url 'unregistered' %}" class="btn btn-outline-danger btn-lg w-100 py-4 fs-4">
+                I Don't Have Voter ID
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

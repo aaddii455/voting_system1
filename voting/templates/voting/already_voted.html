@@ -1,0 +1,8 @@
+{% extends 'voting/base.html' %}
+{% block content %}
+<div class="alert alert-warning text-center py-5">
+    <h2>You Have Already Voted</h2>
+    <p>One vote per Voter ID NFT. Thank you!</p>
+    <a href="{% url 'results' %}" class="btn btn-primary">View Results</a>
+</div>
+{% endblock %}

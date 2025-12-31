@@ -1,0 +1,82 @@
+{% extends 'voting/base.html' %}
+{% block title %}Vote{% endblock %}
+
+{% block content %}
+<h2 class="text-center mb-4">Cast Your Vote</h2>
+
+<div id="countdown" class="alert alert-info text-center fs-5 mb-4"></div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="row">
+        {% for candidate in candidates %}
+        <div class="col-md-6 mb-4">
+            <label class="card h-100 shadow-sm" style="cursor: pointer;">
+                <div class="card-body d-flex align-items-start">
+                    <img src="{{ candidate.symbol.url }}" class="me-4 rounded" 
+                         style="width: 100px; height: 100px; object-fit: contain;">
+
+                    <div class="flex-grow-1">
+                        <h5 class="card-title mb-1">{{ candidate.name }}</h5>
+                        <p class="text-muted mb-1">{{ candidate.party }}</p>
+                        <p class="small text-secondary">{{ candidate.description }}</p>
+
+                        <!-- Radio button (hidden but clickable because whole card is label) -->
+                        <input type="radio" name="candidate" value="{{ candidate.id }}"
+                               class="position-absolute opacity-0" required>
+                        <div class="mt-3 text-success fw-bold">
+                            Click anywhere on this card to select
+                        </div>
+                    </div>
+                </div>
+            </label>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center">No candidates available yet.</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+        <button type="submit" class="btn btn-success btn-lg px-5">
+            Submit Vote
+        </button>
+    </div>
+</form>
+
+<script>
+const endTime = new Date('{{ end_time }}').getTime();
+setInterval(() => {
+    const now = new Date().getTime();
+    const diff = endTime - now;
+    if (diff < 0) {
+        document.getElementById('countdown').innerHTML = '<strong>Voting has ended!</strong>';
+        document.querySelector('form').style.display = 'none';
+        clearInterval(this);
+        return;
+    }
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+    const secs = Math.floor((diff % (1000*60)) / 1000);
+    document.getElementById('countdown').innerHTML = 
+        `<strong>Time Remaining:</strong> ${days}d ${hours}h ${mins}m ${secs}s`;
+}, 1000);
+
+// Visual feedback when a card is selected
+document.querySelectorAll('.card').forEach(card => {
+    const radio = card.querySelector('input[type="radio"]');
+    radio.addEventListener('change', () => {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('border-primary', 'shadow-lg'));
+        card.classList.add('border-primary', 'shadow-lg', 'border-3');
+    });
+});
+</script>
+<div class="alert alert-secondary text-center">
+    <strong>Total votes cast so far:</strong> {{ total_votes }}
+</div>
+<style>
+.card:hover { transform: translateY(-3px); transition: 0.2s; }
+</style>
+{% endblock %}
